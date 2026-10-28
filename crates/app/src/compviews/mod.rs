@@ -25,7 +25,10 @@ use pflow_native_core::{composition as comp, lens, search_plan as sp, Document, 
 use serde_json::{json, Map, Value};
 
 mod boundaries_view;
+mod c_chyp;
 mod c_draw;
+mod c_hypergraph;
+mod c_laws_live;
 mod c_lens_orders;
 mod c_lens_plan;
 mod c_process;
@@ -862,7 +865,7 @@ pub fn draw(
             ("incidence", false) => incidence_c4(&mut c, body),
             ("process", true) => process_orders(&mut c, body, cv.scenario.as_deref()),
             ("process", false) => process_c4(&mut c, body),
-            ("laws", _) => laws(&mut c, body, orders, rewrite),
+            ("laws", _) => laws(&mut c, body, orders, rewrite, cv.step),
             _ => {}
         }
     }
