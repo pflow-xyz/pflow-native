@@ -25,6 +25,9 @@ use pflow_native_core::{composition as comp, lens, search_plan as sp, Document, 
 use serde_json::{json, Map, Value};
 
 mod boundaries_view;
+mod c_draw;
+mod c_lens_orders;
+mod c_lens_plan;
 mod cospan_view;
 mod flat_view;
 mod incidence_view;
