@@ -183,6 +183,13 @@ pub struct CompositionView {
     /// connects to, or the theory's first).
     #[serde(default)]
     pub rewrite: Option<String>,
+    /// The Laws view's step of that rewrite whose rule match is
+    /// highlighted (0-based; `None`: the first step).
+    #[serde(default)]
+    pub step: Option<usize>,
+    /// The Process view's scenario (`None`: refund).
+    #[serde(default)]
+    pub scenario: Option<String>,
 }
 
 impl Default for CompositionView {
@@ -193,6 +200,8 @@ impl Default for CompositionView {
             example: "orders".into(),
             lens: "strict".into(),
             rewrite: None,
+            step: None,
+            scenario: None,
         }
     }
 }
