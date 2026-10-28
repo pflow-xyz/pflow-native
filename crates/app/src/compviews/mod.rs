@@ -26,6 +26,8 @@ use serde_json::{json, Map, Value};
 
 mod boundaries_view;
 mod cospan_view;
+mod d_draw;
+mod d_flat_layout;
 mod flat_view;
 mod incidence_view;
 mod laws_view;
@@ -102,6 +104,8 @@ pub struct Data {
     pub state: Option<Value>,
     pub flat: Option<Value>,
     pub incidence: Option<Value>,
+    /// The token game on the flat net (`bundle.game`).
+    pub game: Option<Value>,
     pub lens: Option<Value>,
     pub runs: Vec<Value>,
     pub plan: Option<Value>,
@@ -119,6 +123,7 @@ impl Default for Data {
             state: None,
             flat: None,
             incidence: None,
+            game: None,
             lens: None,
             runs: vec![],
             plan: None,
@@ -195,6 +200,7 @@ impl Data {
                 self.state = Some(c.to_json());
                 self.flat = Some(comp::flatten_json(&c.bundle));
                 self.incidence = Some(comp::incidence_json(&c.bundle));
+                self.game = Some(comp::game::game_json(&c.bundle, &c.game));
                 self.lens = Some(lens::report(c, true));
                 self.runs = match comp::flatten(&c.bundle) {
                     Ok(f) => comp::scenarios()
@@ -208,6 +214,7 @@ impl Data {
                 self.state = None;
                 self.flat = None;
                 self.incidence = None;
+                self.game = None;
                 self.lens = None;
                 self.runs = vec![];
             }
