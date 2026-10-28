@@ -48,8 +48,10 @@ pub const SET: &[CommandSpec] = &[
         id: "plan.pieces",
         label: "Plan Pieces",
         help: "The piece palette (name, kind, status built/reserved/proposed, contract, doc, args, \
-               needs_goals, decisive, reads) and the solver template's slots (drivers, order, filters, heuristics, \
-               memo; bounds and engine are designed, never fillable).",
+               needs_goals, decisive, reads, cites) and the solver template's slots (drivers, order, filters, root, heuristics, \
+               memo; bounds and engine are designed, never fillable). The root slot takes the `ode` estimate and \
+               `non_losing` (pflow-rs's root field). Each piece and slot carries `cites`: its pflow-rs line \
+               cites at the pinned rev, from `pflow_rs_cites.json` (label, path, from, to, note, status).",
         menu: "",
         shortcut: None,
         args: &[],
@@ -128,7 +130,7 @@ pub const SET: &[CommandSpec] = &[
         shortcut: None,
         args: &[
             arg("piece", Str, "a palette name"),
-            arg("slot", Str, "drivers, order, filters, heuristics or memo"),
+            arg("slot", Str, "drivers, order, filters, root, heuristics or memo"),
             opt("index", Int, "position in the slot's list (default: the end)"),
         ],
         enabled: need,
@@ -144,7 +146,7 @@ pub const SET: &[CommandSpec] = &[
         menu: "Compose",
         shortcut: None,
         args: &[
-            arg("slot", Str, "drivers, order, filters, heuristics or memo"),
+            arg("slot", Str, "drivers, order, filters, root, heuristics or memo"),
             opt("index", Int, "entry to remove (default 0)"),
         ],
         enabled: need,
@@ -159,7 +161,7 @@ pub const SET: &[CommandSpec] = &[
         menu: "Compose",
         shortcut: None,
         args: &[
-            arg("slot", Str, "drivers, order, filters or heuristics"),
+            arg("slot", Str, "drivers, order, filters, root or heuristics"),
             arg("from", Int, "index to move"),
             arg("to", Int, "index to move it to"),
         ],
@@ -191,8 +193,8 @@ fn opening(_: &mut Session, _: &Value) -> Result<Value> {
 
 fn pieces(_: &mut Session, _: &Value) -> Result<Value> {
     Ok(json!({
-        "pieces": sp::pieces(),
-        "slots": sp::SLOTS,
+        "pieces": sp::pieces_json(),
+        "slots": sp::slots_json(),
         "plan_rs": sp::PLAN_RS_REV,
         "default_plan": sp::connect4_exact(),
     }))

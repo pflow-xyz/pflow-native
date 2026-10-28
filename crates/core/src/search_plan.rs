@@ -160,7 +160,9 @@ pub fn check_text(text: &str, g: &Game) -> Check {
     if let Err(e) = plan.check() {
         return refuse("check", e);
     }
-    if let Err(e) = plan.solver(g) {
+    // pflow_solver::game::solver is plan.solver(g) plus the `ode` estimate
+    // a root may name (pflow-metamodel builds none).
+    if let Err(e) = pflow_solver::game::solver(&plan, g) {
         return refuse("solver", e);
     }
     Check {
@@ -229,6 +231,14 @@ fn piece(
 /// The drivers plan.rs takes (its private `DRIVERS`).
 pub const DRIVERS: [&str; 4] = ["null_window", "mtd_f", "aspiration", "budget"];
 
+/// The estimates plan.rs knows (its private `ESTIMATES`); pflow-solver
+/// supplies `ode`.
+pub const ESTIMATES: [&str; 1] = ["ode"];
+
+/// What a root's `order` takes besides an estimate: the `non_losing`
+/// filter, run once at the position searched.
+pub const ROOT_FILTER: &str = "non_losing";
+
 /// The palette, in the prototype's order (`PIECES`), with each status
 /// read off pflow-rs where it can be (`Piece::NAMES`, `Filter::NAMES`).
 pub fn pieces() -> &'static [PieceInfo] {
@@ -247,8 +257,9 @@ pub fn pieces() -> &'static [PieceInfo] {
             piece("non_losing", "Filter", "sound-pruning", "Drops moves that lose at once, checking replies at every node: for a few positions, not a whole search."),
             piece("beam", "Filter", "value-changing", "Reserved name. Can change the value; refused in exact mode, and not built in play mode."),
             piece("static_eval", "Heuristic", "value-changing", "Reserved name. Can change the value; refused in exact mode, and not built in play mode."),
+            piece("ode", "Estimate", "order-only", "The root's best guess: the mass-action ODE of the net from the position searched (pflow_solver::game::OdeEstimate). It orders the root's moves, best guess first, and the aspiration driver starts where it points; it never changes a value. At most one estimate in root.order."),
             piece("mtd_f", "Driver", "value-preserving", "Finds the value by yes/no searches, choosing each next one from the bound the last proved (Solver::with_mtd_f). Not together with null_window."),
-            piece("aspiration", "Driver", "value-preserving", "Starts the search from the root's estimate, which root.order must name (Solver::with_aspiration). No estimate is built into pflow-metamodel; root is not a slot here yet."),
+            piece("aspiration", "Driver", "value-preserving", "Starts the search from the root's estimate, which root.order must name (Solver::with_aspiration): drop ode in the root slot first, or the check refuses it."),
             piece("forced_moves", "Filter", "sound-pruning", "Falls out of non_losing (approved candidate). Not built."),
             piece("lmr", "Heuristic", "value-changing", "Late move reductions, play mode only (approved candidate). Not built."),
             piece("futility", "Filter", "value-changing", "Futility pruning, play mode only (approved candidate). Not built."),
@@ -265,6 +276,7 @@ pub fn pieces() -> &'static [PieceInfo] {
             p.status = if Piece::NAMES.contains(&p.name)
                 || Filter::NAMES.contains(&p.name)
                 || DRIVERS.contains(&p.name)
+                || ESTIMATES.contains(&p.name)
                 || p.name == "memo"
             {
                 "built"
@@ -295,7 +307,7 @@ pub struct Slot {
     pub designed: bool,
 }
 
-pub const SLOTS: [Slot; 7] = [
+pub const SLOTS: [Slot; 8] = [
     Slot {
         id: "drivers",
         accepts: "Driver",
@@ -315,6 +327,13 @@ pub const SLOTS: [Slot; 7] = [
         accepts: "Filter",
         field: Some("filters"),
         label: "filters",
+        designed: false,
+    },
+    Slot {
+        id: "root",
+        accepts: "Root",
+        field: Some("root"),
+        label: "root",
         designed: false,
     },
     Slot {
@@ -349,6 +368,163 @@ pub const SLOTS: [Slot; 7] = [
 
 pub fn slot(id: &str) -> Option<&'static Slot> {
     SLOTS.iter().find(|s| s.id == id)
+}
+
+// ------------------------------------------------------------ cites
+
+/// The pflow-rs line cites of the composition views, re-checked against
+/// the pinned revision ([`PLAN_RS_REV`]): one table for every view and the
+/// web page. See `docs/cv-notes/e.md` for what changed since the
+/// prototype's `c396d46`.
+pub const PFLOW_RS_CITES_JSON: &str = include_str!("composition/pflow_rs_cites.json");
+
+/// [`PFLOW_RS_CITES_JSON`] parsed: an object keyed `<prototype-file>.<name>`
+/// (`lens.value`, `plan.driversFlags`, `spiders.ttDefault`), `piece.<name>`
+/// or `slot.<id>` (a second cite of the same piece or slot is
+/// `piece.<name>.2`, a third `.3`), each
+/// `{path, from, to, note, status, was: {path, from, to}, needle}`.
+///
+/// `status` is `same` (the lines are where the prototype put them and
+/// still say it), `moved` (the same thing, other lines), `rewritten` (the
+/// code changed so the note's claim was reworded or the cite re-aimed),
+/// `gone` (what the prototype cited no longer exists at the pin; the entry
+/// points at what replaced it) or `new` (not in the prototype). `needle`
+/// is a substring that must be in lines `from..=to` of `path` at the pin
+/// (the whole file when `from` is 0): the core test checks it when a
+/// pflow-rs tree is at hand.
+pub fn pflow_rs_cites() -> &'static Value {
+    static C: OnceLock<Value> = OnceLock::new();
+    C.get_or_init(|| {
+        serde_json::from_str(PFLOW_RS_CITES_JSON).expect("pflow_rs_cites.json is JSON")
+    })
+}
+
+/// One cite into pflow-rs at [`PLAN_RS_REV`].
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Cite {
+    pub key: String,
+    /// The ontology's repo key (`repos.pflowRs`).
+    pub repo: &'static str,
+    pub rev: &'static str,
+    pub path: String,
+    /// First and last line; 0 for the whole file.
+    pub from: u32,
+    pub to: u32,
+    pub note: String,
+    /// `same`, `moved`, `rewritten`, `gone` or `new`.
+    pub status: String,
+    /// Where the prototype put it at c396d46 (none for a new cite).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub was: Option<CiteWas>,
+    /// The label views show, [`Cite::label`].
+    pub label: String,
+    #[serde(skip)]
+    pub needle: String,
+}
+
+/// Where a cite was in the prototype (pflow-rs `c396d46`).
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct CiteWas {
+    pub path: String,
+    pub from: u32,
+    pub to: u32,
+}
+
+impl Cite {
+    /// `pflow-rs crates/pflow-metamodel/src/game.rs:1046-1179 @aacb7eb
+    /// (Solver::search: ...)`, the format of the app's `cite_label`.
+    pub fn label(&self) -> String {
+        let lines = match (self.from, self.to) {
+            (0, _) => String::new(),
+            (f, t) if t != 0 && t != f => format!(":{f}-{t}"),
+            (f, _) => format!(":{f}"),
+        };
+        let note = if self.note.is_empty() {
+            String::new()
+        } else {
+            format!(" ({})", self.note)
+        };
+        format!("pflow-rs {}{lines} @{}{note}", self.path, self.rev)
+    }
+}
+
+fn cite_of(key: &str, v: &Value) -> Option<Cite> {
+    let u = |x: &Value| x.as_u64().map(|n| n as u32);
+    let mut c = Cite {
+        key: key.into(),
+        repo: "pflowRs",
+        rev: PLAN_RS_REV,
+        path: v["path"].as_str()?.into(),
+        from: u(&v["from"])?,
+        to: u(&v["to"])?,
+        note: v["note"].as_str().unwrap_or("").into(),
+        status: v["status"].as_str()?.into(),
+        was: v.get("was").filter(|w| w.is_object()).and_then(|w| {
+            Some(CiteWas {
+                path: w["path"].as_str()?.into(),
+                from: u(&w["from"])?,
+                to: u(&w["to"])?,
+            })
+        }),
+        label: String::new(),
+        needle: v["needle"].as_str().unwrap_or("").into(),
+    };
+    c.label = c.label();
+    Some(c)
+}
+
+/// The cite called `key` (see [`pflow_rs_cites`]).
+pub fn pflow_rs_cite(key: &str) -> Option<Cite> {
+    cite_of(key, pflow_rs_cites().get(key)?)
+}
+
+/// `base`, then `base.2`, `base.3`, ... : a piece's or slot's cites in order.
+fn cites_numbered(base: &str) -> Vec<Cite> {
+    let mut out: Vec<Cite> = pflow_rs_cite(base).into_iter().collect();
+    let mut n = 2;
+    while let Some(c) = pflow_rs_cite(&format!("{base}.{n}")) {
+        out.push(c);
+        n += 1;
+    }
+    out
+}
+
+/// The cites of palette piece `name`, in the table's order.
+pub fn piece_cites(name: &str) -> Vec<Cite> {
+    cites_numbered(&format!("piece.{name}"))
+}
+
+/// The cites of solver-template slot `id`, in the table's order.
+pub fn slot_cites(id: &str) -> Vec<Cite> {
+    cites_numbered(&format!("slot.{id}"))
+}
+
+/// The palette for `plan.pieces`: [`pieces`] with each piece's `cites`.
+pub fn pieces_json() -> Value {
+    Value::Array(
+        pieces()
+            .iter()
+            .map(|p| {
+                let mut v = json!(p);
+                v["cites"] = json!(piece_cites(p.name));
+                v
+            })
+            .collect(),
+    )
+}
+
+/// The slots for `plan.pieces`: [`SLOTS`] with each slot's `cites`.
+pub fn slots_json() -> Value {
+    Value::Array(
+        SLOTS
+            .iter()
+            .map(|s| {
+                let mut v = json!(s);
+                v["cites"] = json!(slot_cites(s.id));
+                v
+            })
+            .collect(),
+    )
 }
 
 // ------------------------------------------------------------ edits
@@ -388,6 +564,13 @@ pub fn canonical(plan: &Value) -> Value {
 pub fn field_or_default(plan: &Value, field: &str) -> Vec<Value> {
     if let Some(a) = plan.get(field).and_then(Value::as_array) {
         return a.clone();
+    }
+    if field == "root" {
+        return plan
+            .pointer("/root/order")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default();
     }
     match field {
         "order" => Chain::default()
@@ -429,8 +612,25 @@ pub fn with_piece(plan: &Value, name: &str, slot_id: &str, index: Option<usize>)
         Some(i) if i <= list.len() => list.insert(i, entry),
         _ => list.push(entry),
     }
-    p[field] = Value::Array(list);
+    set_list(&mut p, field, list);
     Some(p)
+}
+
+/// Writes a slot's list back: `root` holds it as `{"order": [...]}` (and
+/// is dropped when empty, which is the same as absent); the others as the
+/// array itself.
+fn set_list(p: &mut Value, field: &str, list: Vec<Value>) {
+    if field == "root" {
+        if list.is_empty() {
+            if let Some(o) = p.as_object_mut() {
+                o.remove("root");
+            }
+        } else {
+            p["root"] = json!({ "order": list });
+        }
+    } else {
+        p[field] = Value::Array(list);
+    }
 }
 
 /// The plan with entry `index` of `slot` removed (`memo`: the memo).
@@ -459,8 +659,8 @@ pub fn without_piece(plan: &Value, slot_id: &str, index: usize) -> Result<Value,
     list.remove(index);
     // An empty list stays explicit: an empty chain is the order monoid's
     // identity, `"drivers": []` turns null_window off and `"filters": []`
-    // runs none; none of these is the default.
-    p[field] = Value::Array(list);
+    // runs none; none of these is the default. (An empty root is no root.)
+    set_list(&mut p, field, list);
     Ok(p)
 }
 
@@ -482,7 +682,7 @@ pub fn move_piece(plan: &Value, slot_id: &str, from: usize, to: usize) -> Result
     let x = list.remove(from);
     list.insert(to, x);
     let mut p = plan.clone();
-    p[field] = Value::Array(list);
+    set_list(&mut p, field, list);
     Ok(p)
 }
 
@@ -507,6 +707,12 @@ pub fn slot_candidates(plan: &Value, name: &str) -> Vec<Value> {
                 if plan.get("memo").is_some_and(|m| !m.is_null()) {
                     return no("the plan already has a memo".into());
                 }
+            }
+            if s.field == Some("root") && !ESTIMATES.contains(&name) && name != ROOT_FILTER {
+                return no(format!(
+                    "the root takes an estimate ({}) or {ROOT_FILTER:?}, not {name:?}",
+                    ESTIMATES.join(", ")
+                ));
             }
             if name == "memo" && s.field != Some("memo") {
                 return no(format!("memo is not a {} entry", s.label));
