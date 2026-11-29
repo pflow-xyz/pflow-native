@@ -1,0 +1,18 @@
+{
+  "@context": "https://pflow.xyz/schema",
+  "@type": "PetriNet",
+  "@version": "1.1",
+  "name": "Null fields fixture",
+  "token": ["https://pflow.xyz/tokens/red", "https://pflow.xyz/tokens/blue"],
+  "places": {
+    "queue": {"@type": "Place", "initial": [2, 0], "capacity": [0, 3], "x": 100, "y": 100},
+    "done": {"@type": "Place", "initial": [0], "capacity": [0], "x": 300, "y": 100}
+  },
+  "transitions": {
+    "work": {"@type": "Transition", "x": 200, "y": 100}
+  },
+  "arcs": [
+    {"@type": "Arrow", "source": "queue", "target": "work", "weight": [1, 0], "inhibitTransition": false},
+    {"@type": "Arrow", "source": "work", "target": "done", "weight": [1], "inhibitTransition": false}
+  ]
+}

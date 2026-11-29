@@ -2,7 +2,8 @@
 //! `internal/seal/seal.go` (piprate/json-gold v0.7.0) and
 //! `public/seal-cid.mjs` (jsonld.js) in pflow-xyz.
 //!
-//! The contract:
+//! The contract (sealing contract version 2, see pflow-xyz
+//! `docs/model-identity.md`):
 //!
 //! 1. Drop the top-level `"@id"`. A sealed net's `@id` *is* its CID, so it
 //!    cannot be part of its own preimage; dropping it makes sealing
@@ -81,6 +82,8 @@ use crate::{Error, Result};
 pub const PFLOW_CONTEXT_URL: &str = "https://pflow.xyz/schema";
 
 const VOCAB: &str = "https://pflow.xyz/schema#";
+/// Stands for a null a list term keeps (sealing contract version 2).
+const NULL_IRI: &str = "https://pflow.xyz/schema#null";
 /// Terms with `"@container": "@list"`: list order is part of the identity.
 const LIST_TERMS: &[&str] = &["arcs", "token", "weight", "capacity", "initial", "parents"];
 /// Plain terms. Every term maps to `VOCAB + name`, the same IRI `@vocab`
@@ -354,17 +357,31 @@ impl Gen {
 
     /// A `@list` container: an rdf:first/rdf:rest chain, or rdf:nil.
     fn list(&mut self, subject: &Term, prop: Option<&str>, value: &Value) -> Result<()> {
-        let items: Vec<&Value> = match value {
+        // Sealing contract version 2 (pflow-xyz docs/model-identity.md,
+        // `seal.NullIRI`): a null before a value keeps its place as the IRI
+        // `NULL_IRI`; trailing nulls are dropped, as a null and an absent entry
+        // read the same.
+        let items: Vec<Option<&Value>> = match value {
             Value::Null => return Ok(()),
-            Value::Array(a) => a.iter().filter(|v| !v.is_null()).collect(),
-            v => vec![v],
+            Value::Array(a) => {
+                let last = a.iter().rposition(|v| !v.is_null());
+                a.iter()
+                    .enumerate()
+                    .filter_map(|(i, v)| match last {
+                        Some(l) if i <= l => Some((!v.is_null()).then_some(v)),
+                        _ => None,
+                    })
+                    .collect()
+            }
+            v => vec![Some(v)],
         };
         let mut objects = Vec::with_capacity(items.len());
         for item in items {
-            if item.is_array() {
-                return Err(unsupported("a list of lists"));
+            match item {
+                None => objects.push(Term::Iri(NULL_IRI.into())),
+                Some(item) if item.is_array() => return Err(unsupported("a list of lists")),
+                Some(item) => objects.push(self.object(item)?),
             }
-            objects.push(self.object(item)?);
         }
         let Some(p) = prop else { return Ok(()) };
         if objects.is_empty() {

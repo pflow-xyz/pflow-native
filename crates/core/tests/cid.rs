@@ -510,3 +510,51 @@ fn the_larger_example_nets_still_seal() {
     let cid = cid::seal(&net).unwrap_or_else(|e| panic!("connect-3 should seal: {e}"));
     assert!(cid.starts_with('z'));
 }
+
+/// Sealing contract version 2 (pflow-xyz `docs/model-identity.md`): a null before a
+/// value in a list term is part of the identity; every other null is dropped.
+/// The expected CIDs were computed with pflow-xyz's `seal.SealJSONLD`
+/// (`go run ./cmd/cidprobe`, internal/seal/seal.go, SealVersion 2).
+#[test]
+fn nulls_seal_as_pflow_xyz_seals_them() {
+    let cases = [
+        // Nulls on the model (description), a place (label), a transition (rate), a
+        // trailing list null, and `capacity: [null, 3]`, a null before a value.
+        (
+            "with-nulls.jsonld",
+            "z4EBG9j2XHhLqCafcXkrGhPXntJmDsGNH4Jfn34KYbkzxJM72DY",
+        ),
+        // The control: no nulls, `0` where the other has a leading null.
+        (
+            "no-nulls.jsonld",
+            "z4EBG9j6XsU5fCVJ5ZiPqLx3TSLojtajhxNXNtgkx7H3qd1wN1v",
+        ),
+        (
+            "null-before-value.jsonld",
+            "z4EBG9jFshwdkWcoLpyugYmXfK7ZJyNv1jQTXwCzTfC6kgaSEbc",
+        ),
+        (
+            "null-before-value-twin.jsonld",
+            "z4EBG9j7aezNS7vzFh5bmn6wxXH1eMLTjNMo9Dm99pytv5Qb1r3",
+        ),
+    ];
+    for (name, want) in cases {
+        let doc = load(&format!("null-fields/{name}"));
+        assert_eq!(cid::seal(&doc).unwrap(), want, "{name}");
+    }
+    // Scalar nulls and trailing list nulls are not identity: dropping them is the same net.
+    let with = load("null-fields/with-nulls.jsonld");
+    let mut stripped = with.clone();
+    stripped.as_object_mut().unwrap().remove("description");
+    stripped["places"]["queue"]
+        .as_object_mut()
+        .unwrap()
+        .remove("label");
+    stripped["transitions"]["work"]
+        .as_object_mut()
+        .unwrap()
+        .remove("rate");
+    stripped["places"]["done"]["capacity"] = json!([]);
+    stripped["arcs"][0]["weight"] = json!([1]);
+    assert_eq!(cid::seal(&with).unwrap(), cid::seal(&stripped).unwrap());
+}
