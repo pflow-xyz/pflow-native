@@ -24,6 +24,12 @@ make test && make lint && make wasm-check
 
 `make test-offline` runs the tests for that build.
 
+## The start screen
+
+The first run opens on a start screen: four quick questions, all optional, and one example to open for what you want to do. It uses the same table and the same sum as [pflow.xyz](https://pflow.xyz) (`crates/core/vendor/pflow-xyz/placement.json`, copied byte for byte and held by `pflow-xyz.lock`; `scripts/pflow-xyz-files.sh`). The answers are not saved anywhere.
+
+"Go to the workbench", opening a file or an example, or any change an agent makes shows the workbench described below. From then on the app opens the way you left it. View → Start Screen brings the questions back. `pflow-native FILE` and `--cmd` always open the workbench.
+
 ## Using the editor
 
 | Key | Tool / action |
