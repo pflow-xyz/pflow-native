@@ -10,6 +10,7 @@ test:
 	cargo test --workspace
 
 lint:
+	./scripts/pflow-xyz-files.sh check
 	cargo fmt --all --check
 	cargo clippy --workspace --all-targets -- -D warnings
 	cargo clippy --workspace --all-targets --features pflow-native-core/zk -- -D warnings

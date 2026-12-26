@@ -1,0 +1,10 @@
+# pflow-xyz.lock — files copied byte-identical from pflow-xyz.
+#
+# Never edit a copy. Change it in pflow-xyz, then run
+# ./scripts/pflow-xyz-files.sh sync. 'check' fails the build otherwise.
+#
+# source: github.com/pflow-xyz/pflow-xyz @ 7d4dd2bfc47ccca1f2ae4171884e4ad33c6cf88d
+#
+# <sha256>  <path in this repo>  <path in pflow-xyz>
+843c0a9530507d5bc0e3dda908338d40f2e5beb035afc99b9711c3fe29065023  crates/core/vendor/pflow-xyz/placement.json  public/placement.json
+001785ed66ada3a2dc7dcea9227dfe49da48b3eaf2f4b70f71375e39a500c0a9  crates/core/tests/fixtures/pflow-xyz/petri-place.js  public/petri-place.js
