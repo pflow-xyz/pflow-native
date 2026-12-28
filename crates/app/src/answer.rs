@@ -25,7 +25,7 @@ pub fn panel(p: &Page, plot: &mut views::ViewState, ui: &mut egui::Ui) -> Vec<Ac
                 if i > 0 {
                     ui.add_space(10.0);
                 }
-                answer(ui, a);
+                answer(ui, a, i == 0);
             }
             if let Some(note) = &p.note {
                 ui.label(RichText::new(note).size(18.0));
@@ -78,12 +78,13 @@ pub fn panel(p: &Page, plot: &mut views::ViewState, ui: &mut egui::Ui) -> Vec<Ac
     acts
 }
 
-fn answer(ui: &mut egui::Ui, a: &Answer) {
+/// The first answer is the page's; the ones after it add to it.
+fn answer(ui: &mut egui::Ui, a: &Answer, first: bool) {
     if !a.lead.is_empty() {
         ui.label(RichText::new(&a.lead).size(30.0).strong());
     }
     if !a.say.is_empty() {
-        let size = if a.lead.is_empty() { 16.0 } else { 19.0 };
+        let size = if first { 19.0 } else { 16.0 };
         ui.label(RichText::new(&a.say).size(size));
     }
     if !a.how.is_empty() {
