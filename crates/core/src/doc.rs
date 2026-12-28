@@ -64,11 +64,12 @@ pub struct Arc {
 }
 
 impl Arc {
+    /// The sum over colors. A missing weight and a lone 0 both read as 1, as
+    /// the engines read them (`pflow_core::net::Arc::weight_sum`).
     pub fn weight_sum(&self) -> f64 {
-        if self.weight.is_empty() {
-            1.0
-        } else {
-            self.weight.iter().sum()
+        match self.weight.as_slice() {
+            [] | [0.0] => 1.0,
+            w => w.iter().sum(),
         }
     }
 }

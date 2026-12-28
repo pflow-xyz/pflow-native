@@ -228,8 +228,7 @@ fn bounded_producer_consumer_graph() {
     assert!(labels.contains(&"buffer=2 idle=1"), "{labels:?}");
     assert!(edges.iter().any(|e| e.label == "finish"));
 
-    // The bundled example's weight-0 arc is inert (as in pflow.xyz, see
-    // sim::executable), so `produce` is enabled; the graph agrees with the
+    // In the bundled example `produce` is enabled; the graph agrees with the
     // token game and every place is capacity-bounded.
     let mut ex = example("producer-consumer");
     assert_eq!(run(&mut ex, "sim.enabled", json!({})), json!(["produce"]));

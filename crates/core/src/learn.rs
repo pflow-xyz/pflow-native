@@ -475,9 +475,8 @@ pub fn remap_log(log: &EventLog, mapping: &ActivityMap) -> EventLog {
 /// worst traces. It is the same gate-aware replay as `data.conformance`
 /// (`crate::conformance`), so read and inhibitor arcs count here too and the
 /// two commands agree. (pflow-mining's `check_conformance` is gate-aware
-/// since pflow-rs `a0a2eb1`, unchanged at the `553ab86` pin, but it ignores capacity,
-/// reads weight-0 arcs as 1 and maps activities by label only, so it does
-/// not replace this; see FEATURES.md §D 10.)
+/// since pflow-rs `a0a2eb1`, unchanged at the `553ab86` pin, but it ignores capacity
+/// and maps activities by label only, so it does not replace this; see FEATURES.md §D 10.)
 pub fn conformance(doc: &Document, log: &EventLog) -> Result<Value> {
     let c = crate::conformance::check(doc, log, None)?;
     let r = &c.report;
