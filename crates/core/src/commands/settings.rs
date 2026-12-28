@@ -4,14 +4,14 @@
 use serde_json::{json, Value};
 
 use crate::registry::{always, arg, b, opt, s, ArgType::*, CommandSpec};
-use crate::session::{Session, Theme};
+use crate::session::{Level, Session, Theme};
 use crate::{Error, Result};
 
 pub const SET: &[CommandSpec] = &[
     CommandSpec {
         id: "view.set",
         label: "Display Settings",
-        help: "Change display settings: theme (system|dark|light), show_unit_weights, json_pane, inspector, bottom_panel, snap.",
+        help: "Change display settings: theme (system|dark|light), show_unit_weights, json_pane, inspector, bottom_panel, snap, level.",
         menu: "",
         shortcut: None,
         args: &[
@@ -21,9 +21,21 @@ pub const SET: &[CommandSpec] = &[
             opt("inspector", Bool, "show the inspector"),
             opt("bottom_panel", Bool, "show the plot/run/console panel"),
             opt("snap", Bool, "snap to the 10-unit grid"),
+            opt("level", Str, "outcome (the start screen) or model (the workbench)"),
         ],
         enabled: always,
         run: set,
+        journal: false,
+    },
+    CommandSpec {
+        id: "view.start",
+        label: "Start Screen",
+        help: "Show the start screen: four questions and what to look at first. The open net stays open.",
+        menu: "View",
+        shortcut: None,
+        args: &[],
+        enabled: always,
+        run: start,
         journal: false,
     },
     CommandSpec {
@@ -119,6 +131,12 @@ fn set(sess: &mut Session, a: &Value) -> Result<Value> {
             }
         };
     }
+    let level = match s(a, "level") {
+        None => None,
+        Some("outcome") => Some(Level::Outcome),
+        Some("model") => Some(Level::Model),
+        Some(l) => return Err(Error::BadArgs(format!("level {l:?}: outcome or model"))),
+    };
     for (k, slot) in [
         ("show_unit_weights", &mut st.show_unit_weights),
         ("json_pane", &mut st.json_pane),
@@ -130,6 +148,14 @@ fn set(sess: &mut Session, a: &Value) -> Result<Value> {
             *slot = v;
         }
     }
+    if let Some(l) = level {
+        sess.show_level(l);
+    }
+    Ok(json!(sess.view.settings))
+}
+
+fn start(sess: &mut Session, _: &Value) -> Result<Value> {
+    sess.show_level(Level::Outcome);
     Ok(json!(sess.view.settings))
 }
 

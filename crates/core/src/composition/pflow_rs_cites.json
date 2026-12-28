@@ -2172,10 +2172,10 @@
  },
  "incidence.weightRs": {
   "path": "crates/pflow-core/src/net.rs",
-  "from": 100,
-  "to": 107,
-  "note": "weight_sum: the same for a Shape A arc",
-  "status": "same",
+  "from": 113,
+  "to": 118,
+  "note": "weight_sum: the same for a Shape A arc, a lone 0 included",
+  "status": "moved",
   "was": {
    "path": "crates/pflow-core/src/net.rs",
    "from": 100,
@@ -2211,10 +2211,10 @@
  },
  "incidence.rawArc": {
   "path": "crates/pflow-core/src/json.rs",
-  "from": 119,
-  "to": 131,
+  "from": 145,
+  "to": 158,
   "note": "RawArc: weight per token color, inhibitTransition",
-  "status": "same",
+  "status": "moved",
   "was": {
    "path": "crates/pflow-core/src/json.rs",
    "from": 119,
@@ -2224,10 +2224,10 @@
  },
  "incidence.rawWeight": {
   "path": "crates/pflow-core/src/json.rs",
-  "from": 186,
-  "to": 191,
+  "from": 243,
+  "to": 246,
   "note": "an absent weight is [1]",
-  "status": "same",
+  "status": "moved",
   "was": {
    "path": "crates/pflow-core/src/json.rs",
    "from": 186,

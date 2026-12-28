@@ -10,7 +10,7 @@
 //! a lens inside the core, and dashed loops are state carried from a
 //! backward pass into a later forward pass.
 //!
-//! Every pflow-rs line cite is checked against the pinned rev (aacb7eb);
+//! Every pflow-rs line cite is checked against the pinned rev (553ab86);
 //! the prototype's are from c396d46, where `game.rs` and `plan.rs` have
 //! since moved (the table is bounded, `must_win` is a default filter,
 //! `mtd_f` and `aspiration` are drivers).
@@ -21,7 +21,7 @@ use super::c_draw::*;
 use super::pflow_rs_cites::pflow_rs;
 use super::*;
 
-// --- pflow-rs cites at aacb7eb ---------------------------------------------
+// --- pflow-rs cites at 553ab86 ---------------------------------------------
 
 fn road(a: u32, b: u32, note: &str) -> String {
     let o = comp::ontology();

@@ -24,6 +24,14 @@ make test && make lint && make wasm-check
 
 `make test-offline` runs the tests for that build.
 
+## The start screen
+
+The first run opens on a start screen: four quick questions, all optional, and one example to open for what you want to do. It uses the same table and the same sum as [pflow.xyz](https://pflow.xyz) (`crates/core/vendor/pflow-xyz/placement.json`, copied byte for byte and held by `pflow-xyz.lock`; `scripts/pflow-xyz-files.sh`). The answers are not saved anywhere.
+
+"Open it" answers the example's question on a page of its own: yes or no, one sentence in the model's own labels, how it happens when there is a run that shows it, what was checked, and the engine's own result closed underneath. The question is the one pflow.xyz asks of the same example. The answer is worked out when the page opens, and the sentences are pflow.xyz's (`plain-answers.json`, filled in by pflow-rs). A question about amounts over time has no yes or no: the page says so and draws the curve. `guide.answer {"example": "two-philosophers"}` returns the same page as data. The browser build has no answer pages.
+
+"See how it is built", "Go to the workbench", opening a file, or any change an agent makes shows the workbench described below. So does "Open it" once you have answered that you want to see how things are built, or the math. From then on the app opens the way you left it. View → Start Screen brings the questions back. `pflow-native FILE` and `--cmd` always open the workbench.
+
 ## Using the editor
 
 | Key | Tool / action |

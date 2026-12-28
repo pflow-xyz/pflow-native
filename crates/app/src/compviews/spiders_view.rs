@@ -36,7 +36,7 @@ fn road(a: u64, b: u64, note: &str) -> String {
 fn ttl(a: u64, b: u64, note: &str) -> String {
     cite_of("ontology", "ns/patterns.ttl", a, b, note)
 }
-/// pflow-rs at aacb7eb.
+/// pflow-rs at 553ab86.
 fn rs(path: &str, a: u64, b: u64, note: &str) -> String {
     rs_cite(path, a, b, note)
 }
@@ -133,7 +133,7 @@ impl Cites {
             "4.4: the rollback scenario fails with the pool-leak evidence",
         )
     }
-    // pflow-rs @aacb7eb (the prototype's lines were read at c396d46; the
+    // pflow-rs @553ab86 (the prototype's lines were read at c396d46; the
     // solver moved its table into memo.rs and bounded it since)
     fn tt_shared() -> String {
         rs("game.rs", 25, 29, "the yes/no searches share one transposition table (crate::memo), bounded and persisting across calls")

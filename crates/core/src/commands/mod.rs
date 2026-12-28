@@ -25,6 +25,7 @@ pub mod export;
 pub mod file;
 pub mod fileio;
 pub mod game;
+pub mod guide;
 pub mod job;
 pub mod learn;
 pub mod macros;
@@ -73,6 +74,9 @@ pub const ALL: &[&[CommandSpec]] = &[
     data::SET,
     learn::SET,
     game::SET,
+    guide::SET,
+    #[cfg(feature = "answers")]
+    guide::ANSWERS,
     #[cfg(feature = "rnn")]
     rnn::SET,
     conformance::SET,

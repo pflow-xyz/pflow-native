@@ -8,6 +8,8 @@
 //! headless and `wasm32-unknown-unknown`.
 
 pub mod analysis;
+#[cfg(feature = "answers")]
+pub mod answers;
 pub mod artifact;
 #[cfg(feature = "services")]
 pub mod auth;
@@ -32,6 +34,7 @@ pub mod model_id;
 pub mod outbound;
 #[cfg(feature = "rnn")]
 pub(crate) mod par;
+pub mod placement;
 pub mod plan_game;
 pub mod provenance;
 pub mod registry;
@@ -54,8 +57,8 @@ pub use artifact::{Artifact, ArtifactData};
 pub use doc::{Arc, Document, NodeKind, Place, Transition};
 pub use registry::{ArgSpec, ArgType, CommandSpec, Registry};
 pub use session::{
-    CompositionView, Focus, Highlight, Note, NoteTarget, Session, Settings, Step, Theme, Tool,
-    UiRequest, View,
+    CompositionView, Focus, Highlight, Level, Note, NoteTarget, Session, Settings, Step, Theme,
+    Tool, UiRequest, View,
 };
 pub use sim::{Marking, OdeResult};
 

@@ -6,7 +6,7 @@
 use pflow_native_core::search_plan as sp;
 
 /// The label of cite `key` in `cite_label`'s format, e.g.
-/// `pflow-rs crates/pflow-metamodel/src/game.rs:1046-1179 @aacb7eb (Solver::search: ...)`.
+/// `pflow-rs crates/pflow-metamodel/src/game.rs:1046-1179 @553ab86 (Solver::search: ...)`.
 ///
 /// Keys are the table's: `<prototype-file>.<name>` (`lens.value`,
 /// `plan.driversFlags`), `piece.<name>[.N]` and `slot.<id>[.N]`. An unknown
@@ -29,7 +29,7 @@ mod tests {
     fn a_known_key_reads_like_cite_label() {
         assert_eq!(
             pflow_rs("plan.search"),
-            "pflow-rs crates/pflow-metamodel/src/game.rs:1046-1179 @aacb7eb \
+            "pflow-rs crates/pflow-metamodel/src/game.rs:1046-1179 @553ab86 \
              (Solver::search: fail-soft alpha-beta with the transposition table)"
         );
     }

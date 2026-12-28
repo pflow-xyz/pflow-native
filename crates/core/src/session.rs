@@ -53,6 +53,8 @@ pub struct Settings {
     pub bottom_panel: bool,
     /// Snap moved and new nodes to the 10-unit grid.
     pub snap: bool,
+    /// How much of the inside the window shows.
+    pub level: Level,
 }
 
 impl Default for Settings {
@@ -64,6 +66,40 @@ impl Default for Settings {
             inspector: true,
             bottom_panel: true,
             snap: true,
+            level: Level::Model,
+        }
+    }
+}
+
+/// How much of the inside the app shows. pflow.xyz has three depths; this app
+/// has a start screen and the workbench, and the workbench is where its math
+/// is too. The default is the workbench, so settings saved before there was a
+/// level, and every headless caller, see what they saw before: the app picks
+/// the start screen itself, when it has nothing to restore or open.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Level {
+    /// The start screen: what to look at first, in plain words.
+    Outcome,
+    /// Every panel: the canvas, the inspector, results, analysis.
+    #[default]
+    Model,
+}
+
+impl Level {
+    pub fn name(self) -> &'static str {
+        match self {
+            Level::Outcome => "outcome",
+            Level::Model => "model",
+        }
+    }
+
+    /// The level that shows a depth of pflow.xyz's (outcome, model or math).
+    pub fn for_depth(depth: &str) -> Self {
+        if depth == "outcome" {
+            Level::Outcome
+        } else {
+            Level::Model
         }
     }
 }
@@ -331,6 +367,12 @@ pub struct Session {
     pub search_plan: Option<crate::search_plan::OpenPlan>,
     /// What the composition views show (`view.composition`).
     pub composition_view: CompositionView,
+    /// Answers to the four starting questions (`guide.place`). Never saved.
+    pub placement: crate::placement::Answers,
+    /// The answer page that is up (`guide.answer` with `show`). It belongs to
+    /// the start screen's level and goes away with it. Never saved.
+    #[cfg(feature = "answers")]
+    pub answer: Option<crate::answers::Page>,
     pub(crate) undo: Vec<Snapshot>,
     pub(crate) redo: Vec<Snapshot>,
     compiled: Option<std::result::Result<Compiled, String>>,
@@ -382,10 +424,22 @@ impl Session {
             composition: None,
             search_plan: None,
             composition_view: CompositionView::default(),
+            placement: Default::default(),
+            #[cfg(feature = "answers")]
+            answer: None,
             undo: vec![],
             redo: vec![],
             compiled: None,
             depth: 0,
+        }
+    }
+
+    /// Shows the start screen or the workbench, and puts an answer page away.
+    pub fn show_level(&mut self, level: Level) {
+        self.view.settings.level = level;
+        #[cfg(feature = "answers")]
+        {
+            self.answer = None;
         }
     }
 

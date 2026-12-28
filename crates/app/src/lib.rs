@@ -3,6 +3,8 @@
 //! and MCP server use. Widgets queue commands while the UI borrows the
 //! session; the queue is drained at the end of each frame.
 
+#[cfg(not(target_arch = "wasm32"))]
+mod answer;
 mod canvas;
 mod clipboard;
 pub mod compviews;
@@ -14,16 +16,18 @@ mod json_pane;
 pub mod modelcontent;
 mod notes;
 mod panels;
+mod plain;
 mod plot;
 mod results;
 mod shortcuts;
+mod start;
 mod views;
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
 use eframe::egui;
-use pflow_native_core::{Session, Step, Theme, Tool, UiRequest};
+use pflow_native_core::{Level, Session, Step, Theme, Tool, UiRequest};
 use serde_json::{json, Value};
 
 pub use canvas::CanvasState;
@@ -59,6 +63,10 @@ pub struct Options {
     /// Don't restore the autosaved document and settings.
     pub fresh: bool,
 }
+
+/// The document's revision, whether the composition views are open, the
+/// newest result, and how many notes an agent has pinned.
+type Seen = (u64, bool, Option<String>, usize);
 
 const KEY_DOC: &str = "pflow-native/doc";
 const KEY_PATH: &str = "pflow-native/path";
@@ -104,6 +112,11 @@ pub struct App {
     window_visible: bool,
     /// The composition views' cache, drag and inspector (compviews/).
     pub(crate) comp: compviews::State,
+    /// What was open when the start screen came up: when it changes, by the
+    /// person or an agent, the window shows it.
+    start_seen: Option<Seen>,
+    #[cfg(not(target_arch = "wasm32"))]
+    answer_plot: views::ViewState,
     /// What was last sent to view.report_focus.
     last_focus: Option<(Option<String>, BottomTab, bool, bool)>,
 }
@@ -145,6 +158,9 @@ impl App {
             screenshot_pending: false,
             window_visible: true,
             last_focus: None,
+            start_seen: None,
+            #[cfg(not(target_arch = "wasm32"))]
+            answer_plot: Default::default(),
             comp: Default::default(),
         };
         let restore = storage.filter(|_| !opts.fresh && app.exit_after_screenshot.is_none());
@@ -189,10 +205,54 @@ impl App {
             }
             (None, None) => app.run("file.open_example", json!({ "name": "sir" })),
         }
+        // The first screen is the start screen when there is nothing else to
+        // show. A remembered layout stays as it was left, and a file or a
+        // command on the command line opens the workbench.
+        let remembered = restore.is_some_and(|s| {
+            [KEY_SETTINGS, KEY_DOC]
+                .iter()
+                .any(|k| s.get_string(k).is_some())
+        });
+        if opts.open.is_some() || !opts.commands.is_empty() {
+            app.show_level("model");
+        } else if !remembered {
+            app.show_level("outcome");
+        }
         for st in opts.commands {
             app.run(&st.command, st.args);
         }
         app
+    }
+
+    /// Whether the window shows the start screen instead of the workbench.
+    pub fn at_start(&self) -> bool {
+        self.sess.view.settings.level == Level::Outcome
+    }
+
+    fn show_level(&mut self, level: &str) {
+        self.run("view.set", json!({ "level": level }));
+    }
+
+    /// Leaves the start screen when what is open changes under it: an example
+    /// or a file opened there, or an agent's edit, is shown, never hidden.
+    pub fn follow_open(&mut self) {
+        if !self.at_start() {
+            self.start_seen = None;
+            return;
+        }
+        let now = (
+            self.sess.revision,
+            self.sess.composition_view.open,
+            self.sess.artifacts.last().map(|a| a.id.clone()),
+            self.sess.notes.len(),
+        );
+        match &self.start_seen {
+            Some(seen) if *seen != now => {
+                self.start_seen = None;
+                self.show_level("model");
+            }
+            _ => self.start_seen = Some(now),
+        }
     }
 
     /// Runs a command now and reports the outcome in the status bar.
@@ -619,7 +679,7 @@ impl App {
         let now = (
             self.results.selected.clone(),
             self.bottom,
-            self.sess.view.settings.bottom_panel,
+            self.sess.view.settings.bottom_panel && !self.at_start(),
             self.window_visible,
         );
         if self.last_focus.as_ref() == Some(&now) {
@@ -644,6 +704,7 @@ impl App {
             match req {
                 UiRequest::Screenshot { path } => self.screenshot(ctx, path, false),
                 UiRequest::ShowArtifact { id } => {
+                    self.show_level("model");
                     self.results.selected = Some(id);
                     self.bottom = BottomTab::Plot;
                     let _ = self
@@ -958,6 +1019,7 @@ impl eframe::App for App {
         // Finished background jobs join the session (their results appear
         // in the Results tab); while any runs, keep checking.
         self.sess.poll_jobs();
+        self.follow_open();
         self.report_focus();
         if self.sess.jobs.running() > 0 {
             ctx.request_repaint_after(std::time::Duration::from_millis(200));
@@ -972,13 +1034,14 @@ impl eframe::App for App {
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
-        let ctx = ui.ctx().clone();
-        self.frame += 1;
-        self.apply_theme(&ctx);
-        self.clipboard_events(&ctx);
-        shortcuts::handle(self, &ctx);
-        let settings = self.sess.view.settings;
+        self.draw(ui);
+    }
+}
 
+impl App {
+    /// Every panel of the workbench.
+    fn workbench(&mut self, ui: &mut egui::Ui) {
+        let settings = self.sess.view.settings;
         egui::Panel::top("menu").show(ui, |ui| {
             self.menu_bar(ui);
             self.toolbar(ui);
@@ -1006,6 +1069,36 @@ impl eframe::App for App {
             egui::CentralPanel::default().show(ui, |ui| self.composition_views(ui));
         } else {
             egui::CentralPanel::default().show(ui, |ui| canvas::ui(self, ui));
+        }
+    }
+
+    /// One frame of the window.
+    pub fn draw(&mut self, ui: &mut egui::Ui) {
+        let ctx = ui.ctx().clone();
+        self.frame += 1;
+        self.apply_theme(&ctx);
+        if !self.at_start() {
+            self.clipboard_events(&ctx);
+        }
+        shortcuts::handle(self, &ctx);
+        if self.at_start() {
+            let failed = self.status.as_ref().err().map(String::as_str);
+            #[cfg(not(target_arch = "wasm32"))]
+            let up = self.sess.answer.as_ref();
+            #[cfg(not(target_arch = "wasm32"))]
+            let page = up.map(|p| answer::panel(p, &mut self.answer_plot, ui));
+            #[cfg(target_arch = "wasm32")]
+            let page = None;
+            let acts = page
+                .unwrap_or_else(|| start::panel(&self.sess, self.services.is_some(), failed, ui));
+            for act in acts {
+                match act {
+                    plain::Act::Run(st) => self.queue(&st.command, st.args),
+                    plain::Act::OpenFile => self.menu("file.open"),
+                }
+            }
+        } else {
+            self.workbench(ui);
         }
         dialogs::ui(self, &ctx);
 

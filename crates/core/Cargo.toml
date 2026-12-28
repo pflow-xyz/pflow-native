@@ -29,6 +29,8 @@ ed25519-dalek = "2"
 base64 = "0.23"
 getrandom = "0.2"
 web-time = "1"
+# The answer pages (answers.rs), feature `answers`.
+pflow-hosted = { workspace = true, optional = true }
 # Zero-knowledge proofs of firings (zk.rs), feature `zk`.
 pflow-zk = { workspace = true, optional = true }
 pflow-zk-arkworks = { workspace = true, optional = true }
@@ -80,6 +82,10 @@ zk = [
 # not a verdict, and pflow-tropical is research code. Without it the rnn.*
 # commands do not exist.
 rnn = ["dep:pflow-tropical", "dep:rayon"]
+# guide.answer: an example's question, answered by this engine in pflow.xyz's
+# own sentences (pflow-hosted). The app and CLI turn it on; pflow.xyz's
+# browser module (crates/wasm) must not: the page has its own renderer.
+answers = ["dep:pflow-hosted"]
 # export.png: the net or a result rendered to PNG (resvg), for agents without
 # a window to screenshot. Native builds of the app and CLI turn it on.
 png = ["dep:resvg"]

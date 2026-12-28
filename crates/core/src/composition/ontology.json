@@ -1017,8 +1017,8 @@
   },
   "pflowRs": {
    "name": "pflow-rs",
-   "rev": "aacb7eb",
-   "url": "https://github.com/pflow-xyz/pflow-rs/blob/aacb7eb/",
+   "rev": "553ab86",
+   "url": "https://github.com/pflow-xyz/pflow-rs/blob/553ab86/",
    "note": "the pin (Cargo.toml); the prototype read c396d46, its cites are re-checked in pflow_rs_cites.json"
   },
   "pflowXyz": {

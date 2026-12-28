@@ -105,7 +105,8 @@ CommandSpec {
 | `file.*` | new/open/save/load_json/export_json (1); examples gallery, permalink/CID import (2) |
 | `edit.*` | undo/redo/select/delete (1); copy/paste/duplicate/align/snap (2) |
 | `net.*` | add/move/connect/delete/set_* (1); colors/roles/arc kinds/layout/rename (2) |
-| `view.*`, `tool.*` | zoom/pan/fit/tool selection, open/close views (1) |
+| `view.*`, `tool.*` | zoom/pan/fit/tool selection, open/close views (1); the level of detail (`view.start`, `view.set {level}`) |
+| `guide.*` | where a person starts: four questions and pflow.xyz's placement table (`placement.rs`); `guide.answer`, an example's question answered in plain words (`answers.rs`, feature `answers`: on in the app and the CLI, off in `crates/wasm`, so pflow.xyz's download does not carry pflow-hosted) |
 | `sim.*` | token game: enabled/fire/reset/step/auto (1); ODE (1); SSA, scenarios, compare, equilibrium, crosscheck, dataset (3) |
 | `analysis.*` | reachability graph, invariants, incidence, verify, validate, diagnose, sensitivity, siphons/traps (4) |
 | `game.*` | a net as a two-sided game: exact value and a best move of the current position, by a pflow-metamodel `SearchPlan` |

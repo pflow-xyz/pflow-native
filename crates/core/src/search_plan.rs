@@ -46,7 +46,7 @@ pub struct OpenPlan {
 }
 
 /// The pflow-rs revision whose `plan.rs` decides (the pinned one).
-pub const PLAN_RS_REV: &str = "aacb7eb";
+pub const PLAN_RS_REV: &str = "553ab86";
 
 /// The Connect-4 net the plan is for: pflow-rs's fixture
 /// `crates/pflow-metamodel/tests/fixtures/connect-4.json`, byte-identical
@@ -459,7 +459,7 @@ pub struct CiteWas {
 }
 
 impl Cite {
-    /// `pflow-rs crates/pflow-metamodel/src/game.rs:1046-1179 @aacb7eb
+    /// `pflow-rs crates/pflow-metamodel/src/game.rs:1046-1179 @553ab86
     /// (Solver::search: ...)`, the format of the app's `cite_label`.
     pub fn label(&self) -> String {
         let lines = match (self.from, self.to) {

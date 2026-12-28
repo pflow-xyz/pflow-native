@@ -1,0 +1,17 @@
+# pflow-xyz.lock — files copied byte-identical from pflow-xyz.
+#
+# Never edit a copy. Change it in pflow-xyz, then run
+# ./scripts/pflow-xyz-files.sh sync. 'check' fails the build otherwise.
+#
+# source: github.com/pflow-xyz/pflow-xyz @ 4cefa9ce22aa2c3853188a8b058cfb8fa305a5cd
+#
+# <sha256>  <path in this repo>  <path in pflow-xyz>
+9f80032288a8609cebec79ec5fb867da8c25596e7e29df1c3493ecb258ec20b2  crates/core/vendor/pflow-xyz/placement.json  public/placement.json
+298f31a093de4760ed46a211fd6e185d84ecae93e3744b52760c49a8dec094a3  crates/core/tests/fixtures/pflow-xyz/petri-place.js  public/petri-place.js
+9ab1114d995faa34971fcc83530e760f2762ffe64cd798ba582e0e829cfd6d57  crates/core/vendor/pflow-xyz/examples.json  public/examples.json
+c1bf3fe00f71d57ab0a1bcc91bf76c84ca7e7db785aa417f506f1f801a07b669  crates/core/vendor/pflow-xyz/goals.json  public/goals.json
+a0afd25b6bfd74de47f9f292c4195979a9bda2f51b78dc56676d003f4e7e5570  crates/core/vendor/pflow-xyz/plain-answers.json  public/plain-answers.json
+24f35ebe7b92d65c393c8208bdc811cfe7a44583bd2f79d8820af59f4286c126  examples/token-supply.jsonld  public/catalog/nets/teach-token-supply.jsonld
+e744128c3c056eb29619ac12657750bdf728785ca0b1908ec9a0cac8e04df9d2  examples/two-philosophers.jsonld  public/catalog/nets/teach-two-philosophers.jsonld
+dade354cb4ddc08d985f56ea257075a6619b9d7dab0c732f0e24a0f222b9272e  examples/lost-outro.jsonld  public/catalog/nets/teach-lost-outro.jsonld
+bd5dcc2797309fcf111bde89b4089856a3775115682f1265e7d13fc749c04c31  crates/core/tests/fixtures/pflow-xyz/plain-cases.json  testdata/plain-cases.json

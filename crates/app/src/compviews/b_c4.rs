@@ -8,7 +8,7 @@
 //! edges, each read from game.rs and cited to its lines.
 //!
 //! Every pflow-rs line cite here was checked against the pinned rev
-//! (`search_plan::PLAN_RS_REV`, aacb7eb), where game.rs, order.rs and plan.rs
+//! (`search_plan::PLAN_RS_REV`, 553ab86), where game.rs, order.rs and plan.rs
 //! have all moved since the prototype's c396d46.
 
 use super::b_draw::{dv, theme, *};

@@ -15,6 +15,9 @@ Native (egui/eframe; wasm later) Petri-net editor and simulator on pflow-rs.
 - **The ODE goes through `pflow_solver`.** If a capability is missing in pflow-rs, add it upstream (FEATURES.md §D).
 - **Data-producing commands store an `Artifact`** (`crates/core/src/artifact.rs`). Views render artifacts by kind, and `export.artifact` writes them out.
 - **Undo is whole-snapshot.** Use `Session::edit` for document edits. A batch, or a macro played as a batch, is one undo step.
+- **Never edit a file copied from pflow-xyz** (`pflow-xyz.lock`: the start screen's placement table, the examples and their questions, the plain answers, three example nets, and `petri-place.js` for its word lists). Change it there, then `PFLOW_XYZ=<checkout> scripts/pflow-xyz-files.sh sync`.
+- **The start screen and the answer page (`crates/app/src/{start,answer}.rs`) use no modelling word**, except inside "What the engine said": `tests/start_screen.rs` reads what they paint.
+- **Never write an answer's sentence here.** `core::answers` hands the engine's result to pflow-hosted, which fills pflow.xyz's `plain-answers.json`. Feature `answers` stays out of `crates/wasm`.
 - **Queries and view commands set `journal: false`**, so they are not recorded into macros.
 - **Anything that talks to pflow.xyz, sim.pflow.xyz or GitHub sits behind the `services` feature.** That covers commands, modules and app UI. The app and CLI turn it on by default, and `make build-offline` turns it off.
 

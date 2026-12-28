@@ -82,6 +82,11 @@ pub fn handle(app: &mut App, ctx: &egui::Context) {
             fire.push("toggle-play");
         }
     });
+    // The start screen shows no net, so a key must not edit one unseen: only
+    // opening a file and the command palette work there.
+    if app.at_start() {
+        fire.retain(|id| matches!(*id, "file.open" | "palette"));
+    }
     for id in fire {
         match id {
             "palette" => app.dialogs.palette_open = !app.dialogs.palette_open,
