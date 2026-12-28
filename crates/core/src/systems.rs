@@ -1411,7 +1411,7 @@ impl Runner {
                 solver,
                 opts,
                 horizon,
-            } => Ok(ode_piecewise(cn, solver, opts, *horizon, schedule)),
+            } => ode_piecewise(cn, solver, opts, *horizon, schedule),
             Runner::Ssa {
                 doc,
                 net,
@@ -1453,8 +1453,8 @@ fn ode_piecewise(
     opts: &pflow_solver::Options,
     horizon: f64,
     schedule: &Schedule,
-) -> ModelRun {
-    use pflow_solver::{solve, Problem};
+) -> Result<ModelRun> {
+    use pflow_solver::solve;
     let grid: Vec<f64> = (0..=SEGMENT_BUDGET)
         .map(|k| grid_at(horizon, k, SEGMENT_BUDGET))
         .collect();
@@ -1501,7 +1501,7 @@ fn ode_piecewise(
             for (t, segs) in schedule {
                 rates.insert(t.clone(), rate_at(segs, mid));
             }
-            let prob = Problem::new(cn.net.clone(), state.clone(), [0.0, span], rates);
+            let prob = sim::ode_problem(cn.net.clone(), state.clone(), [0.0, span], rates)?;
             let sol = solve(&prob, solver, opts);
             if let Some(end) = sol.u.last() {
                 for (label, v) in state.iter_mut() {
@@ -1523,12 +1523,12 @@ fn ode_piecewise(
         }
         lo = b;
     }
-    ModelRun {
+    Ok(ModelRun {
         t: t_out,
         names: cn.order.iter().map(|(_, d)| d.clone()).collect(),
         values,
         stopped,
-    }
+    })
 }
 
 // --------------------------------------------------------------- schedules

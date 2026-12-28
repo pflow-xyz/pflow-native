@@ -162,7 +162,7 @@ impl Cites {
     fn laws() -> String {
         road(420, 427, "orderers: a partial monoid under chaining; drivers: endomorphisms composed around the core")
     }
-    // pflow-rs, re-read at aacb7eb (the prototype's lines are c396d46's)
+    // pflow-rs, re-read at 553ab86 (the prototype's lines are c396d46's)
     fn solver() -> String {
         rs_cite("plan.rs", 396, 402, "SearchPlan::solver(&self, g: &Game): the plan builds a solver over a game; it is not glued to the net")
     }

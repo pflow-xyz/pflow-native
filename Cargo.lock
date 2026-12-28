@@ -3009,8 +3009,8 @@ dependencies = [
 
 [[package]]
 name = "pflow-compose"
-version = "0.3.0"
-source = "git+https://github.com/pflow-xyz/pflow-rs?rev=aacb7eb0aa70c93d3d091c0f7809f0000a9d34b4#aacb7eb0aa70c93d3d091c0f7809f0000a9d34b4"
+version = "0.12.1"
+source = "git+https://github.com/pflow-xyz/pflow-rs?rev=553ab863d0ab7c9294f923fdb454027ed5f8fe84#553ab863d0ab7c9294f923fdb454027ed5f8fe84"
 dependencies = [
  "pflow-core",
  "pflow-metamodel",
@@ -3021,8 +3021,8 @@ dependencies = [
 
 [[package]]
 name = "pflow-core"
-version = "0.3.0"
-source = "git+https://github.com/pflow-xyz/pflow-rs?rev=aacb7eb0aa70c93d3d091c0f7809f0000a9d34b4#aacb7eb0aa70c93d3d091c0f7809f0000a9d34b4"
+version = "0.12.1"
+source = "git+https://github.com/pflow-xyz/pflow-rs?rev=553ab863d0ab7c9294f923fdb454027ed5f8fe84#553ab863d0ab7c9294f923fdb454027ed5f8fe84"
 dependencies = [
  "serde",
  "serde_json",
@@ -3031,8 +3031,8 @@ dependencies = [
 
 [[package]]
 name = "pflow-eventlog"
-version = "0.3.0"
-source = "git+https://github.com/pflow-xyz/pflow-rs?rev=aacb7eb0aa70c93d3d091c0f7809f0000a9d34b4#aacb7eb0aa70c93d3d091c0f7809f0000a9d34b4"
+version = "0.12.1"
+source = "git+https://github.com/pflow-xyz/pflow-rs?rev=553ab863d0ab7c9294f923fdb454027ed5f8fe84#553ab863d0ab7c9294f923fdb454027ed5f8fe84"
 dependencies = [
  "serde",
  "serde_json",
@@ -3041,8 +3041,8 @@ dependencies = [
 
 [[package]]
 name = "pflow-learn"
-version = "0.3.0"
-source = "git+https://github.com/pflow-xyz/pflow-rs?rev=aacb7eb0aa70c93d3d091c0f7809f0000a9d34b4#aacb7eb0aa70c93d3d091c0f7809f0000a9d34b4"
+version = "0.12.1"
+source = "git+https://github.com/pflow-xyz/pflow-rs?rev=553ab863d0ab7c9294f923fdb454027ed5f8fe84#553ab863d0ab7c9294f923fdb454027ed5f8fe84"
 dependencies = [
  "pflow-core",
  "pflow-metamodel",
@@ -3051,8 +3051,8 @@ dependencies = [
 
 [[package]]
 name = "pflow-metamodel"
-version = "0.3.0"
-source = "git+https://github.com/pflow-xyz/pflow-rs?rev=aacb7eb0aa70c93d3d091c0f7809f0000a9d34b4#aacb7eb0aa70c93d3d091c0f7809f0000a9d34b4"
+version = "0.12.1"
+source = "git+https://github.com/pflow-xyz/pflow-rs?rev=553ab863d0ab7c9294f923fdb454027ed5f8fe84#553ab863d0ab7c9294f923fdb454027ed5f8fe84"
 dependencies = [
  "serde",
  "serde_json",
@@ -3061,8 +3061,8 @@ dependencies = [
 
 [[package]]
 name = "pflow-mining"
-version = "0.3.0"
-source = "git+https://github.com/pflow-xyz/pflow-rs?rev=aacb7eb0aa70c93d3d091c0f7809f0000a9d34b4#aacb7eb0aa70c93d3d091c0f7809f0000a9d34b4"
+version = "0.12.1"
+source = "git+https://github.com/pflow-xyz/pflow-rs?rev=553ab863d0ab7c9294f923fdb454027ed5f8fe84#553ab863d0ab7c9294f923fdb454027ed5f8fe84"
 dependencies = [
  "pflow-core",
  "pflow-eventlog",
@@ -3137,8 +3137,8 @@ dependencies = [
 
 [[package]]
 name = "pflow-parser"
-version = "0.3.0"
-source = "git+https://github.com/pflow-xyz/pflow-rs?rev=aacb7eb0aa70c93d3d091c0f7809f0000a9d34b4#aacb7eb0aa70c93d3d091c0f7809f0000a9d34b4"
+version = "0.12.1"
+source = "git+https://github.com/pflow-xyz/pflow-rs?rev=553ab863d0ab7c9294f923fdb454027ed5f8fe84#553ab863d0ab7c9294f923fdb454027ed5f8fe84"
 dependencies = [
  "pflow-core",
  "pflow-metamodel",
@@ -3149,16 +3149,16 @@ dependencies = [
 
 [[package]]
 name = "pflow-reachability"
-version = "0.3.0"
-source = "git+https://github.com/pflow-xyz/pflow-rs?rev=aacb7eb0aa70c93d3d091c0f7809f0000a9d34b4#aacb7eb0aa70c93d3d091c0f7809f0000a9d34b4"
+version = "0.12.1"
+source = "git+https://github.com/pflow-xyz/pflow-rs?rev=553ab863d0ab7c9294f923fdb454027ed5f8fe84#553ab863d0ab7c9294f923fdb454027ed5f8fe84"
 dependencies = [
  "pflow-metamodel",
 ]
 
 [[package]]
 name = "pflow-solver"
-version = "0.3.0"
-source = "git+https://github.com/pflow-xyz/pflow-rs?rev=aacb7eb0aa70c93d3d091c0f7809f0000a9d34b4#aacb7eb0aa70c93d3d091c0f7809f0000a9d34b4"
+version = "0.12.1"
+source = "git+https://github.com/pflow-xyz/pflow-rs?rev=553ab863d0ab7c9294f923fdb454027ed5f8fe84#553ab863d0ab7c9294f923fdb454027ed5f8fe84"
 dependencies = [
  "pflow-core",
  "pflow-metamodel",
@@ -3167,13 +3167,13 @@ dependencies = [
 
 [[package]]
 name = "pflow-tropical"
-version = "0.3.0"
-source = "git+https://github.com/pflow-xyz/pflow-rs?rev=aacb7eb0aa70c93d3d091c0f7809f0000a9d34b4#aacb7eb0aa70c93d3d091c0f7809f0000a9d34b4"
+version = "0.12.1"
+source = "git+https://github.com/pflow-xyz/pflow-rs?rev=553ab863d0ab7c9294f923fdb454027ed5f8fe84#553ab863d0ab7c9294f923fdb454027ed5f8fe84"
 
 [[package]]
 name = "pflow-validation"
-version = "0.3.0"
-source = "git+https://github.com/pflow-xyz/pflow-rs?rev=aacb7eb0aa70c93d3d091c0f7809f0000a9d34b4#aacb7eb0aa70c93d3d091c0f7809f0000a9d34b4"
+version = "0.12.1"
+source = "git+https://github.com/pflow-xyz/pflow-rs?rev=553ab863d0ab7c9294f923fdb454027ed5f8fe84#553ab863d0ab7c9294f923fdb454027ed5f8fe84"
 dependencies = [
  "pflow-metamodel",
  "pflow-reachability",
@@ -3181,17 +3181,18 @@ dependencies = [
 
 [[package]]
 name = "pflow-verify"
-version = "0.3.0"
-source = "git+https://github.com/pflow-xyz/pflow-rs?rev=aacb7eb0aa70c93d3d091c0f7809f0000a9d34b4#aacb7eb0aa70c93d3d091c0f7809f0000a9d34b4"
+version = "0.12.1"
+source = "git+https://github.com/pflow-xyz/pflow-rs?rev=553ab863d0ab7c9294f923fdb454027ed5f8fe84#553ab863d0ab7c9294f923fdb454027ed5f8fe84"
 dependencies = [
  "pflow-metamodel",
  "pflow-reachability",
+ "sha2",
 ]
 
 [[package]]
 name = "pflow-zk"
-version = "0.3.0"
-source = "git+https://github.com/pflow-xyz/pflow-rs?rev=aacb7eb0aa70c93d3d091c0f7809f0000a9d34b4#aacb7eb0aa70c93d3d091c0f7809f0000a9d34b4"
+version = "0.12.1"
+source = "git+https://github.com/pflow-xyz/pflow-rs?rev=553ab863d0ab7c9294f923fdb454027ed5f8fe84#553ab863d0ab7c9294f923fdb454027ed5f8fe84"
 dependencies = [
  "pflow-core",
  "serde",
@@ -3200,8 +3201,8 @@ dependencies = [
 
 [[package]]
 name = "pflow-zk-arkworks"
-version = "0.3.0"
-source = "git+https://github.com/pflow-xyz/pflow-rs?rev=aacb7eb0aa70c93d3d091c0f7809f0000a9d34b4#aacb7eb0aa70c93d3d091c0f7809f0000a9d34b4"
+version = "0.12.1"
+source = "git+https://github.com/pflow-xyz/pflow-rs?rev=553ab863d0ab7c9294f923fdb454027ed5f8fe84#553ab863d0ab7c9294f923fdb454027ed5f8fe84"
 dependencies = [
  "ark-bn254",
  "ark-crypto-primitives",

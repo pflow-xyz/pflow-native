@@ -44,6 +44,13 @@ impl Runner {
         let solver = sim::solver(method)?;
         let opts = opts.solver_options(t_end)?;
         let cn = sim::continuous(doc, mk, rates)?;
+        // refused here, once: every later problem is this net with other rates
+        sim::ode_problem(
+            cn.net.clone(),
+            cn.state.clone(),
+            [0.0, t_end],
+            cn.rates.clone(),
+        )?;
         Ok(Self {
             cn,
             solver,
@@ -109,6 +116,7 @@ impl Runner {
             [0.0, self.t_end],
             rates,
         )
+        .expect("Runner::new built this problem once already")
     }
 
     /// The state at `t_end`, one value per [`Runner::order`] entry.

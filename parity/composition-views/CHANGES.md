@@ -3,6 +3,11 @@
 Every regeneration is recorded here with its reason (`docs/composition-views-scene.md`: a
 failing parity test is never fixed by regenerating; a change in what a renderer draws is).
 
+## The pflow-rs pin at 553ab86 (PR #11)
+
+Only the header's `pflow_rs` revision changed. All 100 `manifests` and 10 `transition_manifests`
+are byte-identical to the ones drawn at `aacb7eb`.
+
 ## feat/composition-views-quality (on 1a13459, PR #7)
 
 Hash and counts: `sha256` of `goldens.json` is in the PR body. `manifests`: 100, of which 95 are

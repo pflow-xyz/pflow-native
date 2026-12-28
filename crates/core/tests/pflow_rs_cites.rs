@@ -1,13 +1,13 @@
 //! The pflow-rs line cites of the composition views
 //! (`src/composition/pflow_rs_cites.json`), held to the pinned revision.
 //!
-//! The prototype cited pflow-rs at c396d46; the pin (aacb7eb) moved and
+//! The prototype cited pflow-rs at c396d46; the pin (553ab86) moved and
 //! rewrote plan.rs, game.rs and order.rs, so every cite was re-read. The
 //! table is only worth having while it stays true, so when a pflow-rs source
 //! tree can be found each entry's `needle` must still be in lines
 //! `from..=to` of its file. The tree is `PFLOW_RS_SRC` (a checkout at the
 //! pin), else cargo's own checkout of the pinned git dependency
-//! (`$CARGO_HOME/git/checkouts/pflow-rs-*/aacb7eb*`). With neither, the
+//! (`$CARGO_HOME/git/checkouts/pflow-rs-*/553ab86*`). With neither, the
 //! needle test prints a note and skips; the structural tests still run.
 
 use std::path::{Path, PathBuf};
@@ -101,21 +101,21 @@ fn cites_are_read_back_with_the_label_views_show() {
     assert_eq!((c.from, c.to), (1046, 1179));
     assert_eq!(
         c.label(),
-        "pflow-rs crates/pflow-metamodel/src/game.rs:1046-1179 @aacb7eb \
+        "pflow-rs crates/pflow-metamodel/src/game.rs:1046-1179 @553ab86 \
          (Solver::search: fail-soft alpha-beta with the transposition table)"
     );
     // One line, and a whole file (the Connect-4 fixture), format as the
     // app's `cite_label` does.
     assert_eq!(
         sp::pflow_rs_cite("plan.cutoff").unwrap().label(),
-        "pflow-rs crates/pflow-metamodel/src/game.rs:1164 @aacb7eb \
+        "pflow-rs crates/pflow-metamodel/src/game.rs:1164 @553ab86 \
          (chain.cutoff: a cutoff is reported back to the pieces)"
     );
     let fx = sp::pflow_rs_cite("boundaries.fixture").unwrap();
     assert_eq!((fx.from, fx.to), (0, 0));
     assert!(fx
         .label()
-        .starts_with("pflow-rs crates/pflow-metamodel/tests/fixtures/connect-4.json @aacb7eb ("));
+        .starts_with("pflow-rs crates/pflow-metamodel/tests/fixtures/connect-4.json @553ab86 ("));
     assert!(sp::pflow_rs_cite("no.such.key").is_none());
     // What the pin gave up is marked, and says what took its place.
     let gone = sp::pflow_rs_cite("spiders.tableDefault").unwrap();

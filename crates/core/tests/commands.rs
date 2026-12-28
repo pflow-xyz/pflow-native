@@ -242,3 +242,46 @@ fn layout_is_one_undo_step() {
     assert!(e.contains("sugiyama, grid, bipartite, circular"), "{e}");
     assert!(s.execute("net.layout", Value::Null).is_err());
 }
+
+/// A rate law has no gate, so the ODE refuses a net with an inhibitor or a
+/// read arc (pflow-rs 7b8a0ea). Before the 553ab86 pin such an arc was
+/// integrated as one that consumes: a wrong curve with nothing to say so.
+#[test]
+fn the_ode_refuses_arcs_a_rate_law_cannot_have() {
+    let net = |arc: serde_json::Value| {
+        json!({
+            "token": ["black"],
+            "places": {"a": {"initial": [10], "x": 0, "y": 0}, "b": {"initial": [0], "x": 200, "y": 0},
+                       "gate": {"initial": [5], "x": 100, "y": 90}},
+            "transitions": {"t": {"x": 100, "y": 0}},
+            "arcs": [{"source": "a", "target": "t", "weight": [1]},
+                     {"source": "t", "target": "b", "weight": [1]}, arc],
+        })
+    };
+    let inhibitor =
+        json!({"source": "gate", "target": "t", "weight": [9], "inhibitTransition": true});
+    let read = json!({"source": "t", "target": "gate", "weight": [1], "inhibitTransition": true});
+    for (arc, says) in [(inhibitor, "inhibitor arc"), (read, "read arc")] {
+        let mut s = Session::default();
+        s.execute("file.load_json", json!({"json": net(arc)}))
+            .unwrap();
+        for (id, args) in [
+            ("sim.ode", json!({"t_end": 1})),
+            ("sim.equilibrium", json!({})),
+            (
+                "opt.rate_scan",
+                json!({"transition": "t", "from": 0, "to": 1, "steps": 3, "t_end": 1}),
+            ),
+        ] {
+            let e = s.execute(id, args).unwrap_err().to_string();
+            assert!(e.contains(says) && e.contains("sim.ssa"), "{id}: {e}");
+            assert!(
+                !e.contains("selfloop"),
+                "{id}: names an option it lacks: {e}"
+            );
+        }
+        // the random runs keep to the arc
+        s.execute("sim.ssa", json!({"t_end": 1, "runs": 2, "seed": 1}))
+            .unwrap();
+    }
+}

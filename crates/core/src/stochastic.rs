@@ -394,7 +394,7 @@ pub fn ode_on_grid(
     rates: &BTreeMap<String, f64>,
     times: &[f64],
 ) -> Result<BTreeMap<String, Vec<f64>>> {
-    use pflow_solver::{solve, Options, Problem};
+    use pflow_solver::{solve, Options};
     let t_end = times.last().copied().unwrap_or(0.0);
     if !(t_end > 0.0 && t_end.is_finite()) {
         return Err(Error::BadArgs("horizon must be a positive number".into()));
@@ -403,7 +403,7 @@ pub fn ode_on_grid(
     let mut opts = Options::default_opts();
     opts.dtmax = opts.dtmax.min(t_end / 50.0).max(opts.dtmin);
     let solver = sim::solver("tsit5")?;
-    let prob = Problem::new(cn.net, cn.state, [0.0, t_end], cn.rates);
+    let prob = sim::ode_problem(cn.net, cn.state, [0.0, t_end], cn.rates)?;
     let sol = solve(&prob, &solver, &opts);
     let mut out = BTreeMap::new();
     for (label, display) in cn.order {

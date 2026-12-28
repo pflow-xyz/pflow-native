@@ -20,7 +20,7 @@
 //!
 //!
 //! Then pflow-rs main (7532a79 root pieces and an aspiration driver,
-//! 484017f, dfb9067, 890b380 the mtd_f driver; in the aacb7eb pin):
+//! 484017f, dfb9067, 890b380 the mtd_f driver; in the 553ab86 pin):
 //!
 //! - `KNOWN_LIST` (46, as above): the list also names the drivers `mtd_f`
 //!   and `aspiration` and the estimate `ode`.
@@ -509,7 +509,7 @@ fn plan_commands_edit_with_pflow_rs_verdicts() {
     assert_eq!(pieces["plan_rs"], sp::PLAN_RS_REV);
 }
 
-/// pflow-rs aacb7eb's `root` field (7532a79): `{"order": ["ode", "non_losing"]}`,
+/// pflow-rs 553ab86's `root` field (7532a79): `{"order": ["ode", "non_losing"]}`,
 /// an estimate (at most one) and the root's `non_losing`. A root slot takes
 /// both; every verdict is pflow-rs's own message.
 #[test]

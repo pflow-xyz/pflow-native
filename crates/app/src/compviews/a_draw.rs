@@ -155,7 +155,7 @@ pub(super) fn cite_of(repo: &str, path: &str, from: u64, to: u64, note: &str) ->
     cite_label(&json!({"repo": repo, "path": path, "from": from, "to": to, "note": note}))
 }
 
-/// A pflow-rs cite pinned to the rev this app builds against (`aacb7eb`),
+/// A pflow-rs cite pinned to the rev this app builds against (`553ab86`),
 /// under `crates/pflow-metamodel/src/`.
 pub(super) fn rs_cite(path: &str, from: u64, to: u64, note: &str) -> String {
     let lines = if to != 0 && to != from {

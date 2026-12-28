@@ -406,7 +406,7 @@ pub(super) fn fmt_n(n: i64) -> String {
     }
 }
 
-/// A pflow-rs cite at the pinned revision: `pflow-rs <path>:<from>-<to> @aacb7eb (note)`.
+/// A pflow-rs cite at the pinned revision: `pflow-rs <path>:<from>-<to> @553ab86 (note)`.
 pub(super) fn rs_cite(path: &str, from: u32, to: u32, note: &str) -> String {
     let lines = if to != 0 && to != from {
         format!(":{from}-{to}")

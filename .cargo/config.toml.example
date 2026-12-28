@@ -18,3 +18,6 @@ pflow-validation = { path = "../pflow-rs/crates/pflow-validation" }
 pflow-verify = { path = "../pflow-rs/crates/pflow-verify" }
 pflow-zk = { path = "../pflow-rs/crates/pflow-zk" }
 pflow-zk-arkworks = { path = "../pflow-rs/crates/pflow-zk-arkworks" }
+pflow-hosted = { path = "../pflow-rs/crates/pflow-hosted" }
+pflow-tokenmodel = { path = "../pflow-rs/crates/pflow-tokenmodel" }
+pflow-visualization = { path = "../pflow-rs/crates/pflow-visualization" }

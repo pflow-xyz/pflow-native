@@ -340,13 +340,13 @@ pub fn ode_with(
     max_points: usize,
     opts: &OdeOptions,
 ) -> Result<OdeResult> {
-    use pflow_solver::{solve, Problem};
+    use pflow_solver::solve;
 
     check_t_end(t_end)?;
     let solver = solver(method)?;
     let opts = opts.solver_options(t_end)?;
     let cn = continuous(doc, mk, rates)?;
-    let prob = Problem::new(cn.net, cn.state, [0.0, t_end], cn.rates);
+    let prob = ode_problem(cn.net, cn.state, [0.0, t_end], cn.rates)?;
     let sol = solve(&prob, &solver, &opts);
 
     let idx = downsample(sol.t.len(), max_points);
@@ -360,6 +360,25 @@ pub fn ode_with(
         })
         .collect();
     Ok(OdeResult { t, series, t_end })
+}
+
+/// The mass-action problem pflow-solver integrates. A read or an inhibitor arc
+/// is refused, as pflow-solver does since pflow-rs `7b8a0ea`: a rate law has no
+/// such gate, and before that the arc was integrated as one that consumes.
+pub fn ode_problem(
+    net: pflow_core::net::PetriNet,
+    state: HashMap<String, f64>,
+    tspan: [f64; 2],
+    rates: HashMap<String, f64>,
+) -> Result<pflow_solver::Problem> {
+    pflow_solver::Problem::new(net, state, tspan, rates).map_err(|e| {
+        // the solver ends with the options of its own API, which are not here
+        let text = e.to_string();
+        let why = text.split("; use ").next().unwrap_or(&text);
+        Error::Invalid(format!(
+            "{why}; run it as random steps instead (sim.ssa), which keeps to these arcs"
+        ))
+    })
 }
 
 /// Refuses a horizon that is not a positive finite number.
