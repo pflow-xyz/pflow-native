@@ -684,7 +684,7 @@ pub fn report(ui: &mut egui::Ui, v: &Value) {
         });
 }
 
-fn json_tree(ui: &mut egui::Ui, key: Option<&str>, v: &Value, depth: usize) {
+pub fn json_tree(ui: &mut egui::Ui, key: Option<&str>, v: &Value, depth: usize) {
     let label = |k: Option<&str>| k.map(|k| format!("{k}: ")).unwrap_or_default();
     match v {
         Value::Object(m) => {

@@ -23,6 +23,9 @@ pflow-eventlog = { git = "https://github.com/pflow-xyz/pflow-rs", rev = "553ab86
 pflow-mining = { git = "https://github.com/pflow-xyz/pflow-rs", rev = "553ab863d0ab7c9294f923fdb454027ed5f8fe84" }
 pflow-learn = { git = "https://github.com/pflow-xyz/pflow-rs", rev = "553ab863d0ab7c9294f923fdb454027ed5f8fe84" }
 pflow-compose = { git = "https://github.com/pflow-xyz/pflow-rs", rev = "553ab863d0ab7c9294f923fdb454027ed5f8fe84" }
+# The plain answers in Rust (feature `answers` on pflow-native-core): the
+# renderer behind the local MCP server, over pflow.xyz's own table.
+pflow-hosted = { git = "https://github.com/pflow-xyz/pflow-rs", rev = "553ab863d0ab7c9294f923fdb454027ed5f8fe84" }
 # Zero-knowledge proofs of firings (feature `zk` on pflow-native-core).
 pflow-zk = { git = "https://github.com/pflow-xyz/pflow-rs", rev = "553ab863d0ab7c9294f923fdb454027ed5f8fe84" }
 pflow-zk-arkworks = { git = "https://github.com/pflow-xyz/pflow-rs", rev = "553ab863d0ab7c9294f923fdb454027ed5f8fe84" }

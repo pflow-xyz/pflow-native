@@ -8,6 +8,8 @@
 //! headless and `wasm32-unknown-unknown`.
 
 pub mod analysis;
+#[cfg(feature = "answers")]
+pub mod answers;
 pub mod artifact;
 #[cfg(feature = "services")]
 pub mod auth;

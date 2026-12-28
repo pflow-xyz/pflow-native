@@ -75,6 +75,8 @@ pub const ALL: &[&[CommandSpec]] = &[
     learn::SET,
     game::SET,
     guide::SET,
+    #[cfg(feature = "answers")]
+    guide::ANSWERS,
     #[cfg(feature = "rnn")]
     rnn::SET,
     conformance::SET,

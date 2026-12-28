@@ -369,6 +369,10 @@ pub struct Session {
     pub composition_view: CompositionView,
     /// Answers to the four starting questions (`guide.place`). Never saved.
     pub placement: crate::placement::Answers,
+    /// The answer page that is up (`guide.answer` with `show`). It belongs to
+    /// the start screen's level and goes away with it. Never saved.
+    #[cfg(feature = "answers")]
+    pub answer: Option<crate::answers::Page>,
     pub(crate) undo: Vec<Snapshot>,
     pub(crate) redo: Vec<Snapshot>,
     compiled: Option<std::result::Result<Compiled, String>>,
@@ -421,10 +425,21 @@ impl Session {
             search_plan: None,
             composition_view: CompositionView::default(),
             placement: Default::default(),
+            #[cfg(feature = "answers")]
+            answer: None,
             undo: vec![],
             redo: vec![],
             compiled: None,
             depth: 0,
+        }
+    }
+
+    /// Shows the start screen or the workbench, and puts an answer page away.
+    pub fn show_level(&mut self, level: Level) {
+        self.view.settings.level = level;
+        #[cfg(feature = "answers")]
+        {
+            self.answer = None;
         }
     }
 

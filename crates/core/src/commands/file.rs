@@ -32,6 +32,18 @@ pub const EXAMPLES: &[(&str, &str)] = &[
         "usdc-bridge",
         include_str!("../../../../examples/usdc-bridge.json"),
     ),
+    (
+        "token-supply",
+        include_str!("../../../../examples/token-supply.jsonld"),
+    ),
+    (
+        "two-philosophers",
+        include_str!("../../../../examples/two-philosophers.jsonld"),
+    ),
+    (
+        "lost-outro",
+        include_str!("../../../../examples/lost-outro.jsonld"),
+    ),
     ("sir", include_str!("../../../../examples/sir.json")),
 ];
 

@@ -5,7 +5,7 @@ use serde_json::{json, Value};
 
 use crate::placement::{table, Answers};
 use crate::registry::{always, b, opt, s, ArgType::*, CommandSpec};
-use crate::session::{Level, Session};
+use crate::session::Session;
 use crate::{Error, Result};
 
 pub const SET: &[CommandSpec] = &[CommandSpec {
@@ -67,7 +67,7 @@ fn place(sess: &mut Session, a: &Value) -> Result<Value> {
     let p = t.place(&given);
     let depth_now = given.get("depth");
     if depth_now != sess.placement.get("depth") {
-        sess.view.settings.level = Level::for_depth(&p.level);
+        sess.show_level(p.opens());
     }
     sess.placement = given;
     let (line, because) = p.chip(sess.view.settings.level.name());
@@ -91,6 +91,43 @@ fn place(sess: &mut Session, a: &Value) -> Result<Value> {
     if p.level == "math" {
         out["shown_note"] =
             json!("this app has no separate math depth: the model screens carry the math too");
+    }
+    Ok(out)
+}
+
+/// What needs the plain answers (feature `answers`).
+#[cfg(feature = "answers")]
+pub const ANSWERS: &[CommandSpec] = &[CommandSpec {
+    id: "guide.answer",
+    label: "Answer an Example",
+    help: "An example's question answered in plain words, worked out now by this engine: `example` is one of the ids \
+           pflow.xyz has a question for (left out: the one guide.place suggests). Returns its question, the answers \
+           (yes or no, the sentence, what was checked, the steps of a run and what is left), the curve when the \
+           answer is one, and under `engine` each command that was run with what it gave. The open net and its \
+           results are left alone. `show` puts the page up in the app.",
+    menu: "",
+    shortcut: None,
+    args: &[
+        opt("example", Str, "an example's id, as file.examples lists them"),
+        opt("show", Bool, "show the page in the window (default false)"),
+    ],
+    enabled: always,
+    run: answer,
+    journal: false,
+}];
+
+#[cfg(feature = "answers")]
+fn answer(sess: &mut Session, a: &Value) -> Result<Value> {
+    let suggested = table().place(&sess.placement).example;
+    let id = s(a, "example").or(suggested.as_deref()).unwrap_or("");
+    let page = crate::answers::page(sess.registry(), id)?;
+    let show = b(a, "show").unwrap_or(false);
+    let mut out = json!(page);
+    out["text"] = json!(page.text());
+    out["shown"] = json!(show);
+    if show {
+        sess.show_level(crate::session::Level::Outcome);
+        sess.answer = Some(page);
     }
     Ok(out)
 }

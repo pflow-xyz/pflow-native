@@ -119,7 +119,26 @@ fn depth_is_the_level_and_the_toolchain_follows_the_code_answer() {
         Some("mining")
     );
     let music = place(&[("goal", "music")]);
-    assert!(music.example.is_none() && music.note.is_some());
+    assert_eq!(
+        (music.example.as_deref(), music.path.as_str(), music.note),
+        (Some("lost-outro"), "F", None)
+    );
+    assert_eq!(music.path_title, "Your track, taken apart");
+}
+
+#[test]
+fn the_contract_goal_opens_on_the_token_supply_at_the_model_level_unless_told() {
+    let p = place(&[("goal", "contract")]);
+    assert_eq!(
+        (p.persona.as_str(), p.example.as_deref(), p.level.as_str()),
+        ("P2", Some("token-supply"), "model")
+    );
+    assert_eq!(p.opens(), Level::Outcome, "here, on the answer");
+    for (depth, level) in [("answer", "outcome"), ("built", "model"), ("math", "math")] {
+        let p = place(&[("goal", "contract"), ("depth", depth)]);
+        assert_eq!(p.level, level);
+        assert_eq!(p.opens(), Level::for_depth(level));
+    }
 }
 
 #[test]
@@ -160,11 +179,15 @@ fn a_broken_table_is_refused() {
     let mut bad: Value = serde_json::from_str(TABLE).unwrap();
     bad["questions"][0]["answers"][0]["weights"] = json!({"P9": 1});
     assert!(parse_table(&bad.to_string()).unwrap_err().contains("P9"));
+    let mut bad: Value = serde_json::from_str(TABLE).unwrap();
+    bad["personas"]["P2"]["level"] = json!("deep");
+    let e = parse_table(&bad.to_string()).unwrap_err();
+    assert!(e.contains("P2 opens at deep"), "{e}");
 }
 
 #[test]
 fn nothing_the_table_says_uses_a_modelling_term() {
-    assert_eq!(model_terms::model_terms().len(), 22);
+    assert_eq!(model_terms::model_terms().len(), 37);
     assert_eq!(
         terms_in("Each place holds tokens; a transition fires."),
         ["place", "tokens", "transition", "fires"]
@@ -187,7 +210,7 @@ fn nothing_the_table_says_uses_a_modelling_term() {
     for pairs in [
         &[][..],
         &[("goal", "contract"), ("ai", "claude")],
-        &[("goal", "music")],
+        &[("goal", "music"), ("depth", "answer")],
     ] {
         let (line, because) = place(pairs).chip("outcome");
         texts.extend([line, because]);

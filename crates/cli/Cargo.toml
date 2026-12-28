@@ -11,7 +11,7 @@ name = "pflow-native-cli"
 path = "src/main.rs"
 
 [dependencies]
-pflow-native-core = { workspace = true, features = ["http", "png"] }
+pflow-native-core = { workspace = true, features = ["http", "png", "answers"] }
 serde_json.workspace = true
 
 [features]

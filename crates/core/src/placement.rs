@@ -11,6 +11,8 @@ use std::sync::OnceLock;
 
 use serde::Deserialize;
 
+use crate::session::Level;
+
 /// Question id → answer id, for the questions answered.
 pub type Answers = BTreeMap<String, String>;
 
@@ -48,6 +50,8 @@ pub struct Persona {
     pub entry: String,
     pub path: String,
     pub words: String,
+    /// The depth it opens at when the person has not said one.
+    pub level: Option<String>,
     pub example: Option<String>,
     pub status: Option<String>,
     pub note: Option<String>,
@@ -72,7 +76,8 @@ pub struct Placement {
     pub given: Vec<String>,
     pub persona: String,
     pub name: String,
-    /// The depth asked for: outcome, model or math.
+    /// The depth asked for, or else the one the starting point opens at:
+    /// outcome, model or math.
     pub level: String,
     pub start: Vec<String>,
     pub path: String,
@@ -135,6 +140,17 @@ pub fn parse_table(src: &str) -> Result<Table, String> {
         if !t.paths.contains_key(&p.path) || !t.levels.contains_key(&p.entry) {
             return Err(format!(
                 "placement: {id} names a path or a level that is not in the table"
+            ));
+        }
+    }
+    let depths = |l: &str| {
+        let q = t.question("depth");
+        q.is_some_and(|q| q.answers.iter().any(|a| a.level.as_deref() == Some(l)))
+    };
+    for (id, p) in &t.personas {
+        if let Some(l) = p.level.as_deref().filter(|l| !depths(l)) {
+            return Err(format!(
+                "placement: {id} opens at {l}, which no answer about depth gives"
             ));
         }
     }
@@ -209,6 +225,9 @@ impl Table {
             p.offer = who.offer.clone();
             p.status = who.status.clone();
             p.note = who.note.clone();
+            if let (Some(l), false) = (&who.level, p.asked_depth()) {
+                p.level = l.clone();
+            }
         }
         p
     }
@@ -248,6 +267,23 @@ impl Table {
 }
 
 impl Placement {
+    /// Whether the person said how much of the inside to show.
+    pub fn asked_depth(&self) -> bool {
+        self.given.iter().any(|q| q == "depth")
+    }
+
+    /// What opening something from the start screen shows: the workbench only
+    /// for who asked to see how it is built, or the math. A starting point
+    /// that would open deeper by itself (a contract) does not: this app's
+    /// workbench has no answer on it, and "open it and see why" promises one.
+    pub fn opens(&self) -> Level {
+        if self.asked_depth() {
+            Level::for_depth(&self.level)
+        } else {
+            Level::Outcome
+        }
+    }
+
     /// The two lines a person reads, as pflow.xyz writes them. `level` is the
     /// depth shown now, which may not be the one the placement chose.
     pub fn chip(&self, level: &str) -> (String, String) {

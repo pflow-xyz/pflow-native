@@ -3040,6 +3040,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "pflow-hosted"
+version = "0.12.1"
+source = "git+https://github.com/pflow-xyz/pflow-rs?rev=553ab863d0ab7c9294f923fdb454027ed5f8fe84#553ab863d0ab7c9294f923fdb454027ed5f8fe84"
+dependencies = [
+ "pflow-compose",
+ "pflow-core",
+ "pflow-metamodel",
+ "pflow-parser",
+ "pflow-reachability",
+ "pflow-solver",
+ "pflow-tokenmodel",
+ "pflow-verify",
+ "pflow-visualization",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "pflow-learn"
 version = "0.12.1"
 source = "git+https://github.com/pflow-xyz/pflow-rs?rev=553ab863d0ab7c9294f923fdb454027ed5f8fe84#553ab863d0ab7c9294f923fdb454027ed5f8fe84"
@@ -3106,6 +3125,7 @@ dependencies = [
  "pflow-compose",
  "pflow-core",
  "pflow-eventlog",
+ "pflow-hosted",
  "pflow-learn",
  "pflow-metamodel",
  "pflow-mining",
@@ -3166,6 +3186,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "pflow-tokenmodel"
+version = "0.12.1"
+source = "git+https://github.com/pflow-xyz/pflow-rs?rev=553ab863d0ab7c9294f923fdb454027ed5f8fe84#553ab863d0ab7c9294f923fdb454027ed5f8fe84"
+dependencies = [
+ "hex",
+ "pflow-core",
+ "pflow-metamodel",
+ "serde",
+ "serde_json",
+ "sha2",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "pflow-tropical"
 version = "0.12.1"
 source = "git+https://github.com/pflow-xyz/pflow-rs?rev=553ab863d0ab7c9294f923fdb454027ed5f8fe84#553ab863d0ab7c9294f923fdb454027ed5f8fe84"
@@ -3187,6 +3221,15 @@ dependencies = [
  "pflow-metamodel",
  "pflow-reachability",
  "sha2",
+]
+
+[[package]]
+name = "pflow-visualization"
+version = "0.12.1"
+source = "git+https://github.com/pflow-xyz/pflow-rs?rev=553ab863d0ab7c9294f923fdb454027ed5f8fe84#553ab863d0ab7c9294f923fdb454027ed5f8fe84"
+dependencies = [
+ "pflow-core",
+ "pflow-solver",
 ]
 
 [[package]]

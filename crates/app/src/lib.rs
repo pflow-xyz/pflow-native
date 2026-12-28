@@ -3,6 +3,8 @@
 //! and MCP server use. Widgets queue commands while the UI borrows the
 //! session; the queue is drained at the end of each frame.
 
+#[cfg(not(target_arch = "wasm32"))]
+mod answer;
 mod canvas;
 mod clipboard;
 pub mod compviews;
@@ -14,6 +16,7 @@ mod json_pane;
 pub mod modelcontent;
 mod notes;
 mod panels;
+mod plain;
 mod plot;
 mod results;
 mod shortcuts;
@@ -112,6 +115,8 @@ pub struct App {
     /// What was open when the start screen came up: when it changes, by the
     /// person or an agent, the window shows it.
     start_seen: Option<Seen>,
+    #[cfg(not(target_arch = "wasm32"))]
+    answer_plot: views::ViewState,
     /// What was last sent to view.report_focus.
     last_focus: Option<(Option<String>, BottomTab, bool, bool)>,
 }
@@ -154,6 +159,8 @@ impl App {
             window_visible: true,
             last_focus: None,
             start_seen: None,
+            #[cfg(not(target_arch = "wasm32"))]
+            answer_plot: Default::default(),
             comp: Default::default(),
         };
         let restore = storage.filter(|_| !opts.fresh && app.exit_after_screenshot.is_none());
@@ -1076,10 +1083,18 @@ impl App {
         shortcuts::handle(self, &ctx);
         if self.at_start() {
             let failed = self.status.as_ref().err().map(String::as_str);
-            for act in start::panel(&self.sess, self.services.is_some(), failed, ui) {
+            #[cfg(not(target_arch = "wasm32"))]
+            let up = self.sess.answer.as_ref();
+            #[cfg(not(target_arch = "wasm32"))]
+            let page = up.map(|p| answer::panel(p, &mut self.answer_plot, ui));
+            #[cfg(target_arch = "wasm32")]
+            let page = None;
+            let acts = page
+                .unwrap_or_else(|| start::panel(&self.sess, self.services.is_some(), failed, ui));
+            for act in acts {
                 match act {
-                    start::Act::Run(st) => self.queue(&st.command, st.args),
-                    start::Act::OpenFile => self.menu("file.open"),
+                    plain::Act::Run(st) => self.queue(&st.command, st.args),
+                    plain::Act::OpenFile => self.menu("file.open"),
                 }
             }
         } else {

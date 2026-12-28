@@ -131,13 +131,12 @@ fn set(sess: &mut Session, a: &Value) -> Result<Value> {
             }
         };
     }
-    if let Some(l) = s(a, "level") {
-        st.level = match l {
-            "outcome" => Level::Outcome,
-            "model" => Level::Model,
-            _ => return Err(Error::BadArgs(format!("level {l:?}: outcome or model"))),
-        };
-    }
+    let level = match s(a, "level") {
+        None => None,
+        Some("outcome") => Some(Level::Outcome),
+        Some("model") => Some(Level::Model),
+        Some(l) => return Err(Error::BadArgs(format!("level {l:?}: outcome or model"))),
+    };
     for (k, slot) in [
         ("show_unit_weights", &mut st.show_unit_weights),
         ("json_pane", &mut st.json_pane),
@@ -149,11 +148,14 @@ fn set(sess: &mut Session, a: &Value) -> Result<Value> {
             *slot = v;
         }
     }
+    if let Some(l) = level {
+        sess.show_level(l);
+    }
     Ok(json!(sess.view.settings))
 }
 
 fn start(sess: &mut Session, _: &Value) -> Result<Value> {
-    sess.view.settings.level = Level::Outcome;
+    sess.show_level(Level::Outcome);
     Ok(json!(sess.view.settings))
 }
 
