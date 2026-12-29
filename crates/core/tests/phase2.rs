@@ -133,7 +133,7 @@ fn producer_consumer_gallery_net_runs_as_on_pflow_xyz() {
     assert_eq!(
         en,
         json!(["produce"]),
-        "the weight-0 read of `produced` is inert, as in pflow.xyz"
+        "pflow.xyz's card, whose old [0] arc from `produced` was deleted"
     );
     run(&mut s, "sim.fire", json!({"id": "produce"}));
     assert_eq!(s.marking["buffer"], vec![1]);
